@@ -1,0 +1,262 @@
+{
+  "startup_s": 3.05251407623291,
+  "idle_mb": 194.6875,
+  "throughput": {
+    "json": {
+      "median": {
+        "requests": 987288,
+        "seconds": 15.02,
+        "p50_ms": 1.53,
+        "p99_ms": 3.285,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 65731.55792276964,
+        "peak_mb": 283.11328125,
+        "cores": 1.9414681124043434,
+        "db_cores": 0.0004394824958103464,
+        "load_cores": 0.6490193070099008,
+        "redis_cores": 0.0,
+        "cpu_ms_per_1k": 29.66817097645267
+      },
+      "runs": [
+        {
+          "requests": 963126,
+          "seconds": 15.015,
+          "p50_ms": 1.533,
+          "p99_ms": 3.889,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 64144.255744255745,
+          "peak_mb": 262.34375,
+          "cores": 1.9309546839539442,
+          "db_cores": 0.0015234284478846771,
+          "load_cores": 0.6503170705599983,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 30.249118653218787
+        },
+        {
+          "requests": 996118,
+          "seconds": 15.011,
+          "p50_ms": 1.481,
+          "p99_ms": 3.568,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 66359.2032509493,
+          "peak_mb": 282.9375,
+          "cores": 1.9346607597518557,
+          "db_cores": 0.00044673901172212016,
+          "load_cores": 0.6712323585324584,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 29.311078791870028
+        },
+        {
+          "requests": 987288,
+          "seconds": 15.02,
+          "p50_ms": 1.53,
+          "p99_ms": 3.285,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 65731.55792276964,
+          "peak_mb": 283.11328125,
+          "cores": 1.9414681124043434,
+          "db_cores": 0.0004394824958103464,
+          "load_cores": 0.6490193070099008,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 29.66817097645267
+        }
+      ]
+    },
+    "db_read": {
+      "median": {
+        "requests": 393037,
+        "seconds": 15.021,
+        "p50_ms": 3.623,
+        "p99_ms": 11.221,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 26165.83449836895,
+        "peak_mb": 288.1171875,
+        "cores": 1.967089359199553,
+        "db_cores": 0.5600014072499383,
+        "load_cores": 0.48620923241472447,
+        "redis_cores": 0.0,
+        "cpu_ms_per_1k": 75.59145277671054
+      },
+      "runs": [
+        {
+          "requests": 393037,
+          "seconds": 15.021,
+          "p50_ms": 3.623,
+          "p99_ms": 11.221,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 26165.83449836895,
+          "peak_mb": 288.1171875,
+          "cores": 1.967089359199553,
+          "db_cores": 0.5600014072499383,
+          "load_cores": 0.48620923241472447,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 75.59145277671054
+        },
+        {
+          "requests": 394407,
+          "seconds": 15.018,
+          "p50_ms": 3.622,
+          "p99_ms": 11.004,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 26262.28525769077,
+          "peak_mb": 288.1484375,
+          "cores": 1.9704054506868962,
+          "db_cores": 0.5658990711659617,
+          "load_cores": 0.4871777605429875,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 75.35042617904848
+        },
+        {
+          "requests": 392007,
+          "seconds": 15.018,
+          "p50_ms": 3.612,
+          "p99_ms": 13.866,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 26102.477027566918,
+          "peak_mb": 288.27734375,
+          "cores": 1.9694377276656163,
+          "db_cores": 0.5651605356054124,
+          "load_cores": 0.49012037228263516,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 75.88796327361506
+        }
+      ]
+    },
+    "db_write": {
+      "median": {
+        "requests": 374492,
+        "seconds": 15.019,
+        "p50_ms": 3.766,
+        "p99_ms": 13.993,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 24934.54957054398,
+        "peak_mb": 290.5625,
+        "cores": 1.9671736937823983,
+        "db_cores": 0.655674179945679,
+        "load_cores": 0.4354266815432444,
+        "redis_cores": 0.0,
+        "cpu_ms_per_1k": 79.31763761842711
+      },
+      "runs": [
+        {
+          "requests": 374138,
+          "seconds": 15.015,
+          "p50_ms": 3.798,
+          "p99_ms": 11.982,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 24917.615717615718,
+          "peak_mb": 290.66015625,
+          "cores": 1.9681804969858332,
+          "db_cores": 0.642328277796579,
+          "load_cores": 0.4305049565777467,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 79.40315158845132
+        },
+        {
+          "requests": 374492,
+          "seconds": 15.019,
+          "p50_ms": 3.766,
+          "p99_ms": 13.993,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 24934.54957054398,
+          "peak_mb": 290.5625,
+          "cores": 1.9671736937823983,
+          "db_cores": 0.655674179945679,
+          "load_cores": 0.4354266815432444,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 79.31763761842711
+        },
+        {
+          "requests": 375328,
+          "seconds": 15.018,
+          "p50_ms": 3.78,
+          "p99_ms": 13.737,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 24991.8764149687,
+          "peak_mb": 290.62890625,
+          "cores": 1.966768882487591,
+          "db_cores": 0.6444710933382349,
+          "load_cores": 0.4311332600607916,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 79.15311465971095
+        }
+      ]
+    },
+    "cpu": {
+      "median": {
+        "requests": 108499,
+        "seconds": 15.014,
+        "p50_ms": 13.631,
+        "p99_ms": 19.563,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 7226.521912881311,
+        "peak_mb": 312.62890625,
+        "cores": 1.9645054576316605,
+        "db_cores": 7.67187604255453e-05,
+        "load_cores": 0.1415048103805104,
+        "redis_cores": 0.0,
+        "cpu_ms_per_1k": 273.0734989815577
+      },
+      "runs": [
+        {
+          "requests": 105748,
+          "seconds": 15.029,
+          "p50_ms": 14.03,
+          "p99_ms": 20.052,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 7036.263224432763,
+          "peak_mb": 312.65625,
+          "cores": 1.9652555478100946,
+          "db_cores": 0.006913167860089419,
+          "load_cores": 0.15069971763297973,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 280.63417551159364
+        },
+        {
+          "requests": 108499,
+          "seconds": 15.014,
+          "p50_ms": 13.631,
+          "p99_ms": 19.563,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 7226.521912881311,
+          "peak_mb": 312.62890625,
+          "cores": 1.9645054576316605,
+          "db_cores": 7.67187604255453e-05,
+          "load_cores": 0.1415048103805104,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 273.0734989815577
+        },
+        {
+          "requests": 108847,
+          "seconds": 15.028,
+          "p50_ms": 13.506,
+          "p99_ms": 19.947,
+          "socket_errors": 0,
+          "bad_status": 0,
+          "rps": 7242.946499866915,
+          "peak_mb": 312.58984375,
+          "cores": 1.958849508420999,
+          "db_cores": 0.001008016640040839,
+          "load_cores": 0.13799689284331565,
+          "redis_cores": 0.0,
+          "cpu_ms_per_1k": 271.9082412285137
+        }
+      ]
+    }
+  }
+}

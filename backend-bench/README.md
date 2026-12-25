@@ -1,6 +1,6 @@
 # Backend benchmark
 
-The same small API in Rust (Axum), Go (Gin), Java (Spring Boot), .NET (minimal APIs and
+The same small API in Rust (Axum), Go (Gin), Java (Spring Boot and Quarkus), .NET (minimal APIs and
 controllers) and NestJS (Express), tested under identical Docker limits, with and without a
 Redis cache.
 
@@ -26,6 +26,10 @@ Redis cache.
 
 ## Limits of these results
 
+- Quarkus was added in a later session. Spring Boot was measured again beside it, and its throughput
+  came out up to about 25% higher than the first time, so compare Quarkus with that rerun.
+- Quarkus's Redis client needed a larger pool (20, and a longer wait queue): its defaults rejected
+  requests under this load.
 - Everything ran on one 4-CPU cloud machine, so absolute numbers will differ elsewhere.
   Differences under about 15% are noise.
 - The machine allowed 20,000 open files per process, so 19,000 sessions was the ceiling at 1 GB.
