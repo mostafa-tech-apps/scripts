@@ -277,9 +277,18 @@ def main():
                 for n in [x for x in LEVELS if x < NOFILE - 500]:
                     # Fresh containers per level, so one level cannot affect the next.
                     start(name)
-                    wrk("item", "/items/1", 15)
-                    groups = {k: Cgroup(k) for k in ("server", "db")}
-                    r = session_level(n, groups)
+                    try:
+                        wrk("item", "/items/1", 15)
+                    except RuntimeError:
+                        pass  # a dead server is detected below
+                    state = json.loads(sh("docker", "inspect", "-f", "{{json .State}}", "server"))
+                    if state["Running"]:
+                        groups = {k: Cgroup(k) for k in ("server", "db")}
+                        r = session_level(n, groups)
+                    else:  # died during warm-up, before any session connected
+                        r = {"sessions": n, "rps": 0, "p99_ms": 0, "error_rate": 1.0,
+                             "peak_mb": 0, "cores": 0, "oom": state["OOMKilled"],
+                             "alive": False, "passed": False, "died_in_warmup": True}
                     data["sessions"].append(r)
                     out.write_text(json.dumps(data, indent=2))
                     print(f"  {n:>6}: {'ok  ' if r['passed'] else 'FAIL'} {r['rps']:.0f} rps "
