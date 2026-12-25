@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets;
 using Npgsql;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
@@ -7,6 +9,9 @@ builder.WebHost.ConfigureKestrel(o => o.ListenAnyIP(8080));
 builder.Services.Configure<SocketTransportOptions>(o => o.Backlog = 4096);
 
 var db = NpgsqlDataSource.Create(Environment.GetEnvironmentVariable("DATABASE_URL")!);
+// The cache is on only when REDIS_HOST is set.
+var redisHost = Environment.GetEnvironmentVariable("REDIS_HOST");
+IDatabase? cache = redisHost is null ? null : ConnectionMultiplexer.Connect(redisHost).GetDatabase();
 var app = builder.Build();
 
 app.MapGet("/json", () => new Message("Hello, World!"));
@@ -14,12 +19,21 @@ app.MapGet("/cpu", () => new Primes(CountPrimes(100_000)));
 
 app.MapGet("/items/{id:int}", async (int id) =>
 {
+    var key = $"item:{id}";
+    if (cache is not null)
+    {
+        var hit = await cache.StringGetAsync(key);
+        if (hit.HasValue) return Results.Bytes((byte[])hit!, "application/json");
+    }
     await using var cmd = db.CreateCommand("SELECT id, name, price FROM items WHERE id = $1");
     cmd.Parameters.Add(new NpgsqlParameter<int> { TypedValue = id });
     await using var reader = await cmd.ExecuteReaderAsync();
-    return await reader.ReadAsync()
-        ? Results.Ok(new Item(reader.GetInt32(0), reader.GetString(1), reader.GetInt32(2)))
-        : Results.NotFound();
+    if (!await reader.ReadAsync()) return Results.NotFound();
+    var item = new Item(reader.GetInt32(0), reader.GetString(1), reader.GetInt32(2));
+    if (cache is null) return Results.Ok(item);
+    var body = JsonSerializer.SerializeToUtf8Bytes(item, JsonSerializerOptions.Web);
+    await cache.StringSetAsync(key, body, TimeSpan.FromSeconds(60));
+    return Results.Bytes(body, "application/json");
 });
 
 app.MapPost("/items", async (NewItem item) =>

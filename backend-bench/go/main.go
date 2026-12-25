@@ -2,15 +2,18 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
 	"os"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
 )
 
 type item struct {
@@ -45,6 +48,12 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// The cache is on only when REDIS_HOST is set.
+	var cache *redis.Client
+	if host := os.Getenv("REDIS_HOST"); host != "" {
+		cache = redis.NewClient(&redis.Options{Addr: host + ":6379"})
+	}
+
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
@@ -61,6 +70,13 @@ func main() {
 			c.Status(http.StatusBadRequest)
 			return
 		}
+		key := "item:" + strconv.Itoa(id)
+		if cache != nil {
+			if b, err := cache.Get(c.Request.Context(), key).Bytes(); err == nil {
+				c.Data(http.StatusOK, "application/json; charset=utf-8", b)
+				return
+			}
+		}
 		var it item
 		err = db.QueryRow(c.Request.Context(), "SELECT id, name, price FROM items WHERE id = $1", id).
 			Scan(&it.ID, &it.Name, &it.Price)
@@ -70,6 +86,11 @@ func main() {
 		case err != nil:
 			c.Status(http.StatusInternalServerError)
 		default:
+			if cache != nil {
+				if b, err := json.Marshal(it); err == nil {
+					cache.Set(c.Request.Context(), key, b, time.Minute)
+				}
+			}
 			c.JSON(http.StatusOK, it)
 		}
 	})

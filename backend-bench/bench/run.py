@@ -33,6 +33,7 @@ NOFILE = min(int(os.getenv("NOFILE", "1000000")),
              resource.getrlimit(resource.RLIMIT_NOFILE)[1] % (1 << 31))
 PER_LOADGEN = min(50000, NOFILE - 500)  # sessions per load generator process
 TAG = os.getenv("TAG", "")  # suffix for the raw result files
+CACHE = os.getenv("CACHE") == "1"  # put Redis in front of item reads
 
 SCENARIOS = [("json", "get", "/json"), ("db_read", "item", "/items/1"),
              ("db_write", "post", "/items"), ("cpu", "get", "/cpu")]
@@ -46,7 +47,7 @@ def sh(*args, check=True):
 
 
 def cleanup():
-    sh("docker", "rm", "-f", "server", "db", "load1", "load2", check=False)
+    sh("docker", "rm", "-f", "server", "db", "redis", "load1", "load2", check=False)
 
 
 class Cgroup:
@@ -150,6 +151,15 @@ def start(name):
         time.sleep(0.5)
     else:
         raise RuntimeError("database did not start")
+    if CACHE:
+        sh("docker", "run", "-d", "--name", "redis", "--network", "bench",
+           "--cpuset-cpus", OTHER_CPUS, "redis:8", "redis-server", "--save", "", "--appendonly", "no")
+        for _ in range(120):
+            if sh("docker", "exec", "redis", "redis-cli", "ping", check=False) == "PONG":
+                break
+            time.sleep(0.25)
+        else:
+            raise RuntimeError("redis did not start")
     for lg in ("load1", "load2"):
         sh("docker", "run", "-d", "--name", lg, "--network", "bench",
            "--cpuset-cpus", OTHER_CPUS, "--ulimit", f"nofile={NOFILE}:{NOFILE}",
@@ -157,6 +167,8 @@ def start(name):
     envs = ["-e", f"DATABASE_URL={env}"] if env else [
         "-e", "SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/bench",
         "-e", "SPRING_DATASOURCE_USERNAME=bench", "-e", "SPRING_DATASOURCE_PASSWORD=bench"]
+    if CACHE:
+        envs += ["-e", "REDIS_HOST=redis"]
     t0 = time.time()
     sh("docker", "run", "-d", "--name", "server", "--network", "bench",
        "--cpuset-cpus", SERVER_CPUS, "--memory", MEMORY, "--memory-swap", MEMORY,
@@ -194,6 +206,7 @@ def throughput(groups):
             r["cores"] = m.cores["server"]
             r["db_cores"] = m.cores["db"]
             r["load_cores"] = m.cores["load1"]
+            r["redis_cores"] = m.cores.get("redis", 0.0)
             r["cpu_ms_per_1k"] = m.cpu_s["server"] * 1e6 / max(r["requests"], 1)
             runs.append(r)
         result[scenario] = {"median": sorted(runs, key=lambda x: x["rps"])[len(runs) // 2],
@@ -249,7 +262,14 @@ def main():
                 time.sleep(5)
                 data["idle_mb"] = Cgroup("server").memory_mb()
                 groups = {k: Cgroup(k) for k in ("server", "db", "load1")}
+                if CACHE:
+                    groups["redis"] = Cgroup("redis")
                 data["throughput"] = throughput(groups)
+                if CACHE:  # proof that the cache was actually used
+                    info = sh("docker", "exec", "redis", "redis-cli", "info", "stats")
+                    stats = dict(l.split(":", 1) for l in info.splitlines() if ":" in l)
+                    data["cache_hits"] = int(stats["keyspace_hits"])
+                    data["cache_misses"] = int(stats["keyspace_misses"])
                 out.write_text(json.dumps(data, indent=2))
             if "sessions" in mode:
                 print(f"== {name}: sessions", flush=True)

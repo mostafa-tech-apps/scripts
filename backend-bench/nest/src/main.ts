@@ -1,9 +1,10 @@
 import 'reflect-metadata';
 import cluster from 'node:cluster';
 import {
-  Body, Controller, Get, Module, NotFoundException, Param, ParseIntPipe, Post,
+  Body, Controller, Get, Module, NotFoundException, Param, ParseIntPipe, Post, Res,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { Redis } from 'ioredis';
 import { Pool } from 'pg';
 
 // One process per CPU, as in a normal production deployment. The 20 DB
@@ -13,6 +14,11 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   max: Math.floor(20 / workers),
 });
+
+// The cache is on only when REDIS_HOST is set.
+const cache = process.env.REDIS_HOST && !(cluster.isPrimary && workers > 1)
+  ? new Redis({ host: process.env.REDIS_HOST })
+  : undefined;
 
 function countPrimes(limit: number): number {
   const composite = new Uint8Array(limit + 1);
@@ -38,13 +44,23 @@ class AppController {
   }
 
   @Get('items/:id')
-  async get(@Param('id', ParseIntPipe) id: number) {
+  async get(
+    @Param('id', ParseIntPipe) id: number,
+    @Res({ passthrough: true }) res: { type(t: string): void },
+  ) {
+    const key = `item:${id}`;
+    const hit = await cache?.get(key);
+    if (hit) {
+      res.type('application/json');
+      return hit;
+    }
     const { rows } = await pool.query({
       name: 'get-item',
       text: 'SELECT id, name, price FROM items WHERE id = $1',
       values: [id],
     });
     if (rows.length === 0) throw new NotFoundException();
+    await cache?.set(key, JSON.stringify(rows[0]), 'EX', 60);
     return rows[0];
   }
 

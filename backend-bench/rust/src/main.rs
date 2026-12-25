@@ -1,10 +1,12 @@
 use axum::{
     Json, Router,
     extract::{Path, State},
-    http::StatusCode,
+    http::{StatusCode, header},
+    response::{IntoResponse, Response},
     routing::{get, post},
 };
 use deadpool_postgres::{Manager, Pool};
+use redis::{AsyncCommands, aio::ConnectionManager};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tokio_postgres::NoTls;
@@ -51,7 +53,26 @@ async fn cpu() -> Json<Value> {
     Json(json!({ "primes": count_primes(std::hint::black_box(100_000)) }))
 }
 
-async fn get_item(State(pool): State<Pool>, Path(id): Path<i32>) -> Result<Json<Item>, StatusCode> {
+#[derive(Clone)]
+struct AppState {
+    pool: Pool,
+    // Present only when REDIS_HOST is set.
+    cache: Option<ConnectionManager>,
+}
+
+fn raw_json(body: String) -> Response {
+    ([(header::CONTENT_TYPE, "application/json")], body).into_response()
+}
+
+async fn get_item(State(state): State<AppState>, Path(id): Path<i32>) -> Result<Response, StatusCode> {
+    let key = format!("item:{id}");
+    let mut cache = state.cache.clone();
+    if let Some(c) = cache.as_mut() {
+        if let Ok(Some(hit)) = c.get::<_, Option<String>>(&key).await {
+            return Ok(raw_json(hit));
+        }
+    }
+    let pool = state.pool;
     let client = pool.get().await.map_err(internal)?;
     let stmt = client
         .prepare_cached("SELECT id, name, price FROM items WHERE id = $1")
@@ -62,15 +83,21 @@ async fn get_item(State(pool): State<Pool>, Path(id): Path<i32>) -> Result<Json<
         .await
         .map_err(internal)?
         .ok_or(StatusCode::NOT_FOUND)?;
-    Ok(Json(Item {
+    let item = Item {
         id: row.get(0),
         name: row.get(1),
         price: row.get(2),
-    }))
+    };
+    drop(client);
+    let body = serde_json::to_string(&item).map_err(internal)?;
+    if let Some(c) = cache.as_mut() {
+        let _: Result<(), _> = c.set_ex(&key, &body, 60).await;
+    }
+    Ok(raw_json(body))
 }
 
 async fn create_item(
-    State(pool): State<Pool>,
+    State(AppState { pool, .. }): State<AppState>,
     Json(new): Json<NewItem>,
 ) -> Result<(StatusCode, Json<Item>), StatusCode> {
     let client = pool.get().await.map_err(internal)?;
@@ -101,12 +128,20 @@ async fn main() {
         .build()
         .expect("pool");
 
+    let cache = match std::env::var("REDIS_HOST") {
+        Ok(host) => {
+            let client = redis::Client::open(format!("redis://{host}:6379")).expect("redis url");
+            Some(ConnectionManager::new(client).await.expect("redis"))
+        }
+        Err(_) => None,
+    };
+
     let app = Router::new()
         .route("/json", get(hello))
         .route("/cpu", get(cpu))
         .route("/items/{id}", get(get_item))
         .route("/items", post(create_item))
-        .with_state(pool);
+        .with_state(AppState { pool, cache });
 
     let socket = tokio::net::TcpSocket::new_v4().expect("socket");
     socket.set_reuseaddr(true).expect("reuseaddr");
