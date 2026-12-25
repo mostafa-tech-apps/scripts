@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "results" / "raw"
-ALL = ["go", "rust", "java", "dotnet", "nest"]
+ALL = ["go", "rust", "java", "dotnet", "dotnet-mvc", "nest"]
 
 SERVER_CPUS = os.getenv("SERVER_CPUS", "0,1")
 OTHER_CPUS = os.getenv("OTHER_CPUS", "2,3")  # Postgres and load generator
@@ -137,7 +137,7 @@ def start(name):
         "java": None,
         "dotnet": "Host=db;Database=bench;Username=bench;Password=bench;"
                   "Maximum Pool Size=20;Max Auto Prepare=10",
-    }[name]
+    }[name.removesuffix("-mvc")]
     sh("docker", "run", "-d", "--name", "db", "--network", "bench",
        "--cpuset-cpus", OTHER_CPUS, "--shm-size", "256m",
        "-e", "POSTGRES_USER=bench", "-e", "POSTGRES_PASSWORD=bench", "-e", "POSTGRES_DB=bench",
