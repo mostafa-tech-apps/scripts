@@ -1,0 +1,16 @@
+{
+  "sessions": [
+    {
+      "sessions": 1000,
+      "rps": 0,
+      "p99_ms": 0,
+      "error_rate": 1.0,
+      "peak_mb": 0,
+      "cores": 0,
+      "oom": true,
+      "alive": false,
+      "passed": false,
+      "died_in_warmup": true
+    }
+  ]
+}
