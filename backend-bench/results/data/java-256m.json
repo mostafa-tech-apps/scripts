@@ -1,0 +1,40 @@
+{
+  "sessions": [
+    {
+      "sessions": 1000,
+      "open": 1000,
+      "ok": 5998,
+      "connect_errors": 0,
+      "request_errors": 0,
+      "bad_status": 0,
+      "rps": 199.93333333333334,
+      "p50_ms": 0.713,
+      "p99_ms": 1.382,
+      "error_rate": 0.0,
+      "peak_mb": 241.7890625,
+      "cores": 0.08551410646713917,
+      "db_cores": 0.02009304910144407,
+      "oom": false,
+      "alive": true,
+      "passed": true
+    },
+    {
+      "sessions": 2500,
+      "open": 0,
+      "ok": 0,
+      "connect_errors": 67283,
+      "request_errors": 1507,
+      "bad_status": 0,
+      "rps": 0,
+      "p50_ms": 0,
+      "p99_ms": 0,
+      "error_rate": 1.0,
+      "peak_mb": 255.99609375,
+      "cores": 0.0,
+      "db_cores": 0.0153050787776703,
+      "oom": true,
+      "alive": false,
+      "passed": false
+    }
+  ]
+}
