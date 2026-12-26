@@ -5,3 +5,4 @@
 **/.tanstack/
 **/next-env.d.ts
 **/AGENTS.md
+results/*.log

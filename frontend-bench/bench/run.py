@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent / "backend-bench" / "bench"))
 from run import Cgroup, Monitor, sh  # noqa: E402
 
-APPS = {"next": 3101, "tanstack": 3102}
+APPS = {"next": 3101, "tanstack": 3102, "next-cached": 3103}
 NOPROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 ENV = {**os.environ, "NEXT_TELEMETRY_DISABLED": "1"}
 
@@ -119,17 +119,37 @@ def server(app):
     return result
 
 
+def rerun(apps):
+    sh("docker", "network", "create", "bench", check=False)
+    sh("docker", "rm", "-f", "server", "load1", check=False)
+    out = ROOT / "results" / "cached.json"
+    results = {}
+    try:
+        sh("docker", "run", "-d", "--name", "load1", "--network", "bench",
+           "--cpuset-cpus", "2,3", "bench-loadgen")
+        for app in apps:
+            results[app] = server(app)
+            out.write_text(json.dumps(results, indent=2))
+            print(app, {p: (round(v["rps"]), v["p99_ms"], v["socket_errors"] + v["bad_status"])
+                        for p, v in results[app]["load"].items()},
+                  round(results[app]["idle_mb"]), flush=True)
+    finally:
+        sh("docker", "rm", "-f", "server", "load1", check=False)
+
+
 def main():
+    if sys.argv[1:]:  # server and browser tests only, for the named apps
+        return rerun(sys.argv[1:])
     results = {}
     sh("docker", "network", "create", "bench", check=False)
     sh("docker", "rm", "-f", "server", "load1", "fe-next", "fe-tanstack", check=False)
     try:
-        for app in APPS:
+        for app in ("next", "tanstack"):
             results[app] = {**developer(app), **image(app)}
             print(app, "developer and image done", flush=True)
         sh("docker", "run", "-d", "--name", "load1", "--network", "bench",
            "--cpuset-cpus", "2,3", "bench-loadgen")
-        for app in APPS:  # one server at a time
+        for app in ("next", "tanstack"):  # one server at a time
             results[app].update(server(app))
             print(app, "server and browser done", flush=True)
     finally:
