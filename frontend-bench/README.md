@@ -23,22 +23,24 @@ Versions: Next.js 16.5.3, TanStack Start 1.170.3 (Vite 8, Nitro 3), React 19.3.1
 | Server memory, idle / peak | 35 / 110 MB | 19 / 64 MB |
 | Server startup | 0.40 s | 0.23 s |
 
-## With Next.js caching (ISR, 60 s)
+## With caching (60 s) on both
 
-`next-cached/` prerenders the pages and the API route and regenerates them at most once a minute.
-All three below were measured together in a later session (`results/cached.json`). TanStack Start
-was **not** cached.
+`next-cached/` uses ISR (`revalidate = 60`, pages prerendered). `tanstack-cached/` uses Nitro route
+rules (`swr: 60`, filled on first request). All four were measured in one session
+(`results/cached.json`).
 
-| Measure | Next.js cached | Next.js dynamic | TanStack Start |
-|---|---|---|---|
-| List page, requests/s (p99) | 2,398 (38 ms) | 391 (268 ms) | 1,142 (127 ms) |
-| Detail page, requests/s (p99) | 2,428 (36 ms) | 478 (210 ms) | 2,060 (37 ms) |
-| API route, requests/s (p99) | 1,813 (42 ms) | 1,447 (64 ms) | 7,152 (13 ms) |
-| Server memory, idle / peak | 36 / 79 MB | 35 / 109 MB | 19 / 63 MB |
-| Browser JavaScript (gzip) | 141 KB | 141 KB | 113 KB |
-| Interactive, throttled browser | 430 ms | 438 ms | 339 ms |
+| Measure | Next.js cached | TanStack cached | Next.js dynamic | TanStack dynamic |
+|---|---|---|---|---|
+| List page, requests/s (p99) | 2,365 (72 ms) | 12,554 (4 ms) | 403 (159 ms) | 1,161 (153 ms) |
+| Detail page, requests/s (p99) | 2,398 (33 ms) | 13,119 (4 ms) | 489 (151 ms) | 2,089 (35 ms) |
+| API route, requests/s (p99) | 1,806 (47 ms) | 12,586 (4 ms) | 1,532 (55 ms) | 7,428 (12 ms) |
+| Server memory, idle / peak | 43 / 74 MB | 19 / 49 MB | 35 / 110 MB | 19 / 63 MB |
+| Interactive, throttled browser | 426 ms | 341 ms | 446 ms | 334 ms |
 
-`bench/run.py next-cached next tanstack` repeats it, with `fe-next-cached` built.
+The two caches differ: TanStack's variant also sends `max-age=60`, so browsers cache the response
+too, while Next.js sends only `s-maxage`. Both caches are local to one server instance.
+
+`bench/run.py tanstack-cached next-cached tanstack next` repeats it, with the images built.
 
 ## Method
 
