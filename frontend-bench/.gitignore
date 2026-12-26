@@ -4,3 +4,4 @@
 **/dist/
 **/.tanstack/
 **/next-env.d.ts
+**/AGENTS.md
