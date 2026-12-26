@@ -1,0 +1,287 @@
+{
+  "next-cached": {
+    "startup_s": 0.40657949447631836,
+    "idle_mb": 35.87890625,
+    "load": {
+      "/": {
+        "requests": 36210,
+        "seconds": 15.1,
+        "p50_ms": 20.345,
+        "p99_ms": 37.838,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 2398.0132450331125,
+        "peak_mb": 66.203125,
+        "cores": 1.095995935861596,
+        "cpu_ms_per_1k": 459.42383421706705
+      },
+      "/products/7": {
+        "requests": 36432,
+        "seconds": 15.005,
+        "p50_ms": 20.067,
+        "p99_ms": 36.303,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 2427.990669776741,
+        "peak_mb": 66.62109375,
+        "cores": 1.075228646501006,
+        "cpu_ms_per_1k": 444.86571302700924
+      },
+      "/api/products": {
+        "requests": 27213,
+        "seconds": 15.009,
+        "p50_ms": 26.972,
+        "p99_ms": 42.088,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 1813.1121327203678,
+        "peak_mb": 78.87109375,
+        "cores": 1.0594186102738417,
+        "cpu_ms_per_1k": 586.9202074008747
+      }
+    },
+    "browser": {
+      "/": {
+        "bytes": {
+          "document": {
+            "files": 1,
+            "raw": 27602,
+            "gzip": 4224,
+            "compressed": 1
+          },
+          "stylesheet": {
+            "files": 1,
+            "raw": 176,
+            "gzip": 148,
+            "compressed": 0
+          },
+          "script": {
+            "files": 7,
+            "raw": 467183,
+            "gzip": 140715,
+            "compressed": 7
+          }
+        },
+        "errors": [],
+        "interactive_ms": 430,
+        "fcp_ms": 156,
+        "load_ms": 335
+      },
+      "/products/7": {
+        "bytes": {
+          "document": {
+            "files": 1,
+            "raw": 6919,
+            "gzip": 2011,
+            "compressed": 1
+          },
+          "stylesheet": {
+            "files": 1,
+            "raw": 176,
+            "gzip": 148,
+            "compressed": 0
+          },
+          "script": {
+            "files": 7,
+            "raw": 466705,
+            "gzip": 140483,
+            "compressed": 7
+          }
+        },
+        "errors": [],
+        "fcp_ms": 116,
+        "load_ms": 322
+      }
+    }
+  },
+  "next": {
+    "startup_s": 0.410142183303833,
+    "idle_mb": 35.45703125,
+    "load": {
+      "/": {
+        "requests": 5872,
+        "seconds": 15.014,
+        "p50_ms": 127.318,
+        "p99_ms": 267.528,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 391.10163847076063,
+        "peak_mb": 105.90234375,
+        "cores": 1.3074971241505313,
+        "cpu_ms_per_1k": 3361.5201396457755
+      },
+      "/products/7": {
+        "requests": 7170,
+        "seconds": 15.012,
+        "p50_ms": 102.536,
+        "p99_ms": 209.647,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 477.6179056754596,
+        "peak_mb": 108.1796875,
+        "cores": 1.2965858983899536,
+        "cpu_ms_per_1k": 2729.300247001392
+      },
+      "/api/products": {
+        "requests": 21721,
+        "seconds": 15.01,
+        "p50_ms": 32.541,
+        "p99_ms": 63.903,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 1447.101932045303,
+        "peak_mb": 108.77734375,
+        "cores": 1.1190753478696902,
+        "cpu_ms_per_1k": 777.9386868468305
+      }
+    },
+    "browser": {
+      "/": {
+        "bytes": {
+          "document": {
+            "files": 1,
+            "raw": 27378,
+            "gzip": 4208,
+            "compressed": 1
+          },
+          "stylesheet": {
+            "files": 1,
+            "raw": 176,
+            "gzip": 148,
+            "compressed": 0
+          },
+          "script": {
+            "files": 7,
+            "raw": 467183,
+            "gzip": 140715,
+            "compressed": 7
+          }
+        },
+        "errors": [],
+        "interactive_ms": 438,
+        "fcp_ms": 152,
+        "load_ms": 349
+      },
+      "/products/7": {
+        "bytes": {
+          "document": {
+            "files": 1,
+            "raw": 6720,
+            "gzip": 1993,
+            "compressed": 1
+          },
+          "stylesheet": {
+            "files": 1,
+            "raw": 176,
+            "gzip": 148,
+            "compressed": 0
+          },
+          "script": {
+            "files": 7,
+            "raw": 466705,
+            "gzip": 140483,
+            "compressed": 7
+          }
+        },
+        "errors": [],
+        "fcp_ms": 124,
+        "load_ms": 331
+      }
+    }
+  },
+  "tanstack": {
+    "startup_s": 0.2287428379058838,
+    "idle_mb": 18.97265625,
+    "load": {
+      "/": {
+        "requests": 17141,
+        "seconds": 15.01,
+        "p50_ms": 40.638,
+        "p99_ms": 127.161,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 1141.9720186542306,
+        "peak_mb": 51.4609375,
+        "cores": 1.0914060619200614,
+        "cpu_ms_per_1k": 960.5809270170934
+      },
+      "/products/7": {
+        "requests": 30909,
+        "seconds": 15.006,
+        "p50_ms": 22.813,
+        "p99_ms": 37.41,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 2059.776089564174,
+        "peak_mb": 56.296875,
+        "cores": 1.1628325330683198,
+        "cpu_ms_per_1k": 567.4837200815298
+      },
+      "/api/products": {
+        "requests": 107328,
+        "seconds": 15.006,
+        "p50_ms": 6.391,
+        "p99_ms": 12.574,
+        "socket_errors": 0,
+        "bad_status": 0,
+        "rps": 7152.3390643742505,
+        "peak_mb": 63.23046875,
+        "cores": 1.269804381333758,
+        "cpu_ms_per_1k": 178.37042703674715
+      }
+    },
+    "browser": {
+      "/": {
+        "bytes": {
+          "document": {
+            "files": 1,
+            "raw": 22649,
+            "gzip": 3620,
+            "compressed": 0
+          },
+          "stylesheet": {
+            "files": 1,
+            "raw": 176,
+            "gzip": 148,
+            "compressed": 0
+          },
+          "script": {
+            "files": 2,
+            "raw": 349326,
+            "gzip": 113008,
+            "compressed": 1
+          }
+        },
+        "errors": [],
+        "interactive_ms": 339,
+        "fcp_ms": 152,
+        "load_ms": 234
+      },
+      "/products/7": {
+        "bytes": {
+          "document": {
+            "files": 1,
+            "raw": 2239,
+            "gzip": 1161,
+            "compressed": 0
+          },
+          "stylesheet": {
+            "files": 1,
+            "raw": 176,
+            "gzip": 148,
+            "compressed": 0
+          },
+          "script": {
+            "files": 2,
+            "raw": 349104,
+            "gzip": 112875,
+            "compressed": 1
+          }
+        },
+        "errors": [],
+        "fcp_ms": 116,
+        "load_ms": 236
+      }
+    }
+  }
+}

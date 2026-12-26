@@ -23,6 +23,23 @@ Versions: Next.js 16.5.3, TanStack Start 1.170.3 (Vite 8, Nitro 3), React 19.3.1
 | Server memory, idle / peak | 35 / 110 MB | 19 / 64 MB |
 | Server startup | 0.40 s | 0.23 s |
 
+## With Next.js caching (ISR, 60 s)
+
+`next-cached/` prerenders the pages and the API route and regenerates them at most once a minute.
+All three below were measured together in a later session (`results/cached.json`). TanStack Start
+was **not** cached.
+
+| Measure | Next.js cached | Next.js dynamic | TanStack Start |
+|---|---|---|---|
+| List page, requests/s (p99) | 2,398 (38 ms) | 391 (268 ms) | 1,142 (127 ms) |
+| Detail page, requests/s (p99) | 2,428 (36 ms) | 478 (210 ms) | 2,060 (37 ms) |
+| API route, requests/s (p99) | 1,813 (42 ms) | 1,447 (64 ms) | 7,152 (13 ms) |
+| Server memory, idle / peak | 36 / 79 MB | 35 / 109 MB | 19 / 63 MB |
+| Browser JavaScript (gzip) | 141 KB | 141 KB | 113 KB |
+| Interactive, throttled browser | 430 ms | 438 ms | 339 ms |
+
+`bench/run.py next-cached next tanstack` repeats it, with `fe-next-cached` built.
+
 ## Method
 
 - Server: one Node process, 2 CPUs, 1 GB. Load: `wrk`, 50 connections, 20 s warmup, median of
@@ -32,8 +49,7 @@ Versions: Next.js 16.5.3, TanStack Start 1.170.3 (Vite 8, Nitro 3), React 19.3.1
 
 ## Limits
 
-- Every page is rendered on each request. Next.js can prerender or cache pages like these, which
-  this test turns off and which would change its server numbers a lot.
+- In the first table every page is rendered on each request. See the cached variant above.
 - TanStack Start was built to serve pre-gzipped assets; it does not compress HTML by default,
   Next.js does. `wrk` asks for no compression, so this does not affect the server numbers.
 - A tiny app: in a real one, your own code and data access are a much larger share of the cost.
