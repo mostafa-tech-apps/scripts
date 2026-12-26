@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent / "backend-bench" / "bench"))
 from run import Cgroup, Monitor, sh  # noqa: E402
 
-APPS = {"next": 3101, "tanstack": 3102, "next-cached": 3103}
+APPS = {"next": 3101, "tanstack": 3102, "next-cached": 3103, "tanstack-cached": 3104}
 NOPROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 ENV = {**os.environ, "NEXT_TELEMETRY_DISABLED": "1"}
 
