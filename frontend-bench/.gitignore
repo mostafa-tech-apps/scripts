@@ -1,0 +1,6 @@
+**/node_modules/
+**/.next/
+**/.output/
+**/dist/
+**/.tanstack/
+**/next-env.d.ts
